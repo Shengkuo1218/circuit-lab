@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2D 電路串並聯 9 宮格完整對照實驗室（含重點觀念版）</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --amber: #fbbf24;
+      --green: #22c55e;
+      --red: #ef4444;
+      --purple: #c084fc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 10px 12px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    header {
+      width: 100%;
+      max-width: 1480px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+    }
+    .title-group h1 {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .title-group p {
+      font-size: 0.79rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .master-btn {
+      padding: 7px 14px;
+      border-radius: 9px;
+      border: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-all-on {
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.35);
+    }
+    .btn-all-on:hover { filter: brightness(1.08); }
+    .btn-all-off {
+      background: #334155;
+      color: #e2e8f0;
+    }
+    .btn-all-off:hover { background: #475569; }
+
+    /* Main split layout: Left 9-grid + Right concept panel */
+    .main-layout {
+      width: 100%;
+      max-width: 1480px;
+      display: grid;
+      grid-template-columns: 1fr 270px;
+      gap: 12px;
+      align-items: start;
+    }
+    @media (max-width: 1120px) {
+      .main-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .cell-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 7px 9px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+      transition: border-color 0.2s ease;
+    }
+    .cell-card.is-on {
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+    .cell-card.is-base {
+      border-color: rgba(251, 191, 36, 0.55);
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 5px;
+    }
+    .card-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .head-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .badge {
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-bright { background: rgba(251, 191, 36, 0.22); color: #fde047; }
+    .badge-normal { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    .badge-base { background: rgba(168, 85, 247, 0.24); color: #d8b4fe; }
+    .badge-dim { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+    .badge-off { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+
+    .mini-sw {
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: #cbd5e1;
+      font-size: 0.69rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mini-sw.on {
+      background: #16a34a;
+      border-color: #22c55e;
+      color: #fff;
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      background: #0f172a;
+      border-radius: 8px;
+      border: 1px solid #1e293b;
+      cursor: pointer;
+      display: block;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .stat {
+      background: var(--card);
+      border-radius: 6px;
+      padding: 3px 4px;
+      text-align: center;
+      border: 1px solid #293548;
+    }
+    .stat .k {
+      font-size: 0.62rem;
+      color: var(--muted);
+    }
+    .stat .v {
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: #f8fafc;
+      font-variant-numeric: tabular-nums;
+      margin-top: 1px;
+    }
+    .stat.hl .v { color: var(--amber); }
+
+    /* Right concept sidebar */
+    .concept-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: sticky;
+      top: 10px;
+    }
+    .concept-panel h2 {
+      font-size: 0.98rem;
+      color: var(--amber);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 7px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .c-box {
+      background: var(--card);
+      border: 1px solid #293548;
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: #e2e8f0;
+    }
+    .c-box h3 {
+      font-size: 0.83rem;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .c-box.bat h3 { color: #38bdf8; }
+    .c-box.bulb h3 { color: #4ade80; }
+    .c-box.qa h3 { color: #fde047; }
+    .c-box.tip h3 { color: #d8b4fe; }
+    .c-box ul {
+      padding-left: 16px;
+      margin: 0;
+    }
+    .c-box li {
+      margin-bottom: 4px;
+    }
+    .c-box li:last-child {
+      margin-bottom: 0;
+    }
+    .c-box strong {
+      color: #f8fafc;
+    }
+    .tag {
+      display: inline-block;
+      padding: 0 5px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-right: 2px;
+    }
+    .t-bright { background: rgba(251, 191, 36, 0.22); color: #fde047; }
+    .t-norm { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    .t-dim { background: rgba(148, 163, 184, 0.22); color: #cbd5e1; }
+
+    .rank-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 3px 0;
+      border-bottom: 1px dashed #334155;
+      font-size: 0.77rem;
+    }
+    .rank-row:last-child { border-bottom: none; }
+
+    .footer-note {
+      width: 100%;
+      max-width: 1480px;
+      margin-top: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-group">
+      <h1>⚡ 2D 電路串並聯 9 宮格完整對照實驗室</h1>
+      <p>第 1 排：1 顆電池基準 (1.5V) ｜ 第 2 排：2 電池串聯 (3.0V) ｜ 第 3 排：2 電池並聯 (1.5V) — 一次看懂所有組合！</p>
+    </div>
+    <div class="controls">
+      <button class="master-btn btn-all-on" id="allOnBtn">⚡ 全部開啟 (ON)</button>
+      <button class="master-btn btn-all-off" id="allOffBtn">🔌 全部關閉 (OFF)</button>
+    </div>
+  </header>
+
+  <main class="main-layout">
+    <section class="grid" id="grid"></section>
+
+    <aside class="concept-panel">
+      <h2>📘 重點觀念小抄</h2>
+
+      <div class="c-box bat">
+        <h3>🔋 電池怎麼接？</h3>
+        <ul>
+          <li><strong>串聯：</strong>力氣（電壓）變 <strong>2 倍</strong>，燈泡變亮，電池較快沒電。</li>
+          <li><strong>並聯：</strong>力氣<strong>不變</strong>（仍是 1.5V），亮度一樣，但兩顆分擔、<strong>更耐用</strong>。</li>
+        </ul>
+      </div>
+
+      <div class="c-box bulb">
+        <h3>💡 燈泡怎麼接？</h3>
+        <ul>
+          <li><strong>並聯：</strong>各自一條路，每顆拿滿電壓、<strong>一樣亮</strong>，壞一顆另一顆還會亮。</li>
+          <li><strong>串聯：</strong>排同一條路，電壓被<strong>平分</strong>，全部一起變暗，壞一顆就全滅。</li>
+        </ul>
+      </div>
+
+      <div class="c-box qa">
+        <h3>⭐ 亮度排行榜（一眼記）</h3>
+        <div class="rank-row">
+          <span><span class="tag t-bright">超亮</span> 4×</span>
+          <span><strong>④ ⑤</strong>（3V 滿額）</span>
+        </div>
+        <div class="rank-row">
+          <span><span class="tag t-norm">正常</span> 1×</span>
+          <span><strong>① ② ⑥ ⑦ ⑧</strong></span>
+        </div>
+        <div class="rank-row">
+          <span><span class="tag t-dim">最暗</span> 1/4×</span>
+          <span><strong>③ ⑨</strong>（1.5V 平分）</span>
+        </div>
+      </div>
+
+      <div class="c-box tip">
+        <h3>🔍 兩個常見問題</h3>
+        <ul>
+          <li><strong>為什麼 ⑤ 跑得比 ④ 快？</strong><br>兩顆並聯燈泡各要 0.30A，匯合到電池主幹就變 <strong>0.60A</strong>！單顆燈泡亮度其實一樣。</li>
+          <li><strong>為什麼 ③ ⑨ 只剩 1/4 亮？</strong><br>力氣（電壓）剩一半 × 電流也剩一半 ＝ <strong>1/2 × 1/2 ＝ 1/4</strong>。</li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+
+  <div class="footer-note">
+    <span>💡 觀察技巧：先看「① 基準組」，再直向比較電池（1顆 / 串聯 / 並聯），橫向比較燈泡（1顆 / 並聯 / 串聯）。點擊各格開關可單獨切換。</span>
+    <span>規格：每顆電池 1.5V ／ 每顆燈泡 10Ω（基準 1 電池＋1 燈泡 ＝ 0.15A, 0.225W）</span>
+  </div>
+
+  <script>
+    const R_BULB = 10;
+
+    const configs = [
+      { id: "c1", title: "① 1電池 ＋ 1燈泡（基準）", bat: "1", bulb: "1", isOn: true, isBase: true },
+      { id: "c2", title: "② 1電池 ＋ 2燈泡並聯", bat: "1", bulb: "2p", isOn: true },
+      { id: "c3", title: "③ 1電池 ＋ 2燈泡串聯", bat: "1", bulb: "2s", isOn: true },
+      { id: "c4", title: "④ 2電池串聯 ＋ 1燈泡", bat: "2s", bulb: "1", isOn: true },
+      { id: "c5", title: "⑤ 2電池串聯 ＋ 2燈泡並聯", bat: "2s", bulb: "2p", isOn: true },
+      { id: "c6", title: "⑥ 2電池串聯 ＋ 2燈泡串聯", bat: "2s", bulb: "2s", isOn: true },
+      { id: "c7", title: "⑦ 2電池並聯 ＋ 1燈泡", bat: "2p", bulb: "1", isOn: true },
+      { id: "c8", title: "⑧ 2電池並聯 ＋ 2燈泡並聯", bat: "2p", bulb: "2p", isOn: true },
+      { id: "c9", title: "⑨ 2電池並聯 ＋ 2燈泡串聯", bat: "2p", bulb: "2s", isOn: true }
+    ];
+
+    const switchRect = { x: 145, y: 150, w: 90, h: 38 };
+    let globalPhase = 0;
+
+    function calcPhysics(cfg) {
+      const V = cfg.bat === "2s" ? 3.0 : 1.5;
+      let Rtotal = R_BULB;
+      if (cfg.bulb === "2s") Rtotal = R_BULB * 2;
+      if (cfg.bulb === "2p") Rtotal = R_BULB / 2;
+
+      if (!cfg.isOn) {
+        return { V, I_main: 0, I_bulb: 0, I_bat: 0, P_bulb: 0, relBright: 0 };
+      }
+      const I_main = V / Rtotal;
+      const I_bulb = cfg.bulb === "2p" ? I_main / 2 : I_main;
+      const I_bat = cfg.bat === "2p" ? I_main / 2 : I_main;
+      const V_bulb = cfg.bulb === "2s" ? V / 2 : V;
+      const P_bulb = V_bulb * I_bulb;
+      const relBright = P_bulb / 0.225;
+      return { V, I_main, I_bulb, I_bat, P_bulb, relBright };
+    }
+
+    const grid = document.getElementById("grid");
+    configs.forEach(cfg => {
+      const card = document.createElement("section");
+      card.className = "cell-card" + (cfg.isBase ? " is-base" : "");
+      card.id = `card-${cfg.id}`;
+      card.innerHTML = `
+        <div class="card-head">
+          <div class="card-title">${cfg.title}</div>
+          <div class="head-right">
+            <span class="badge" id="badge-${cfg.id}"></span>
+            <button class="mini-sw" id="sw-${cfg.id}"></button>
+          </div>
+        </div>
+        <canvas id="canvas-${cfg.id}" width="380" height="190"></canvas>
+        <div class="stats">
+          <div class="stat"><div class="k">總電壓</div><div class="v" id="v-${cfg.id}">-</div></div>
+          <div class="stat"><div class="k">主幹電流</div><div class="v" id="im-${cfg.id}">-</div></div>
+          <div class="stat"><div class="k">單燈電流</div><div class="v" id="ib-${cfg.id}">-</div></div>
+          <div class="stat hl"><div class="k">單燈功率</div><div class="v" id="p-${cfg.id}">-</div></div>
+        </div>
+      `;
+      grid.appendChild(card);
+
+      cfg.canvas = document.getElementById(`canvas-${cfg.id}`);
+      cfg.ctx = cfg.canvas.getContext("2d");
+
+      const toggle = () => {
+        cfg.isOn = !cfg.isOn;
+        updateCardUI(cfg);
+      };
+
+      document.getElementById(`sw-${cfg.id}`).addEventListener("click", toggle);
+      cfg.canvas.addEventListener("click", (e) => {
+        const rect = cfg.canvas.getBoundingClientRect();
+        const mx = (e.clientX - rect.left) * (cfg.canvas.width / rect.width);
+        const my = (e.clientY - rect.top) * (cfg.canvas.height / rect.height);
+        if (mx >= switchRect.x && mx <= switchRect.x + switchRect.w &&
+            my >= switchRect.y && my <= switchRect.y + switchRect.h) {
+          toggle();
+        }
+      });
+    });
+
+    function updateCardUI(cfg) {
+      const p = calcPhysics(cfg);
+      const card = document.getElementById(`card-${cfg.id}`);
+      const badge = document.getElementById(`badge-${cfg.id}`);
+      const sw = document.getElementById(`sw-${cfg.id}`);
+
+      card.classList.toggle("is-on", cfg.isOn);
+      sw.className = cfg.isOn ? "mini-sw on" : "mini-sw";
+      sw.textContent = cfg.isOn ? "ON" : "OFF";
+
+      if (!cfg.isOn) {
+        badge.className = "badge badge-off";
+        badge.textContent = "已關閉";
+      } else if (cfg.isBase) {
+        badge.className = "badge badge-base";
+        badge.textContent = "⭐ 基準 (1×)";
+      } else if (p.relBright > 2) {
+        badge.className = "badge badge-bright";
+        badge.textContent = "🔥 超亮 (4×)";
+      } else if (Math.abs(p.relBright - 1) < 0.1) {
+        badge.className = "badge badge-normal";
+        badge.textContent = "✨ 正常 (1×)";
+      } else {
+        badge.className = "badge badge-dim";
+        badge.textContent = "🌙 最暗 (1/4×)";
+      }
+
+      document.getElementById(`v-${cfg.id}`).textContent = p.V.toFixed(1) + "V";
+      document.getElementById(`im-${cfg.id}`).textContent = p.I_main.toFixed(2) + "A";
+      document.getElementById(`ib-${cfg.id}`).textContent = p.I_bulb.toFixed(2) + "A";
+      document.getElementById(`p-${cfg.id}`).textContent = p.P_bulb.toFixed(2) + "W";
+    }
+
+    document.getElementById("allOnBtn").addEventListener("click", () => {
+      configs.forEach(c => { c.isOn = true; updateCardUI(c); });
+    });
+    document.getElementById("allOffBtn").addEventListener("click", () => {
+      configs.forEach(c => { c.isOn = false; updateCardUI(c); });
+    });
+
+    function drawWire(ctx, x1, y1, x2, y2) {
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 4;
+      ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    }
+
+    function drawParticles(ctx, x1, y1, x2, y2, currentA, isOn) {
+      if (!isOn || currentA <= 0) return;
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 8) return;
+
+      const spacing = 22;
+      const speed = currentA * 145;
+      const offset = (globalPhase * speed) % spacing;
+
+      for (let d = offset; d < len; d += spacing) {
+        const t = d / len;
+        const px = x1 + dx * t;
+        const py = y1 + dy * t;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(px, py, 3, 0, Math.PI * 2);
+        ctx.fillStyle = "#fbbf24";
+        ctx.shadowColor = "#f59e0b";
+        ctx.shadowBlur = 7;
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawBattery(ctx, cx, cy) {
+      const w = 22, h = 36;
+      ctx.fillStyle = "#cbd5e1";
+      ctx.fillRect(cx - 4.5, cy - h/2 - 4, 9, 4);
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(cx - w/2, cy - h/2, w, h, 3.5);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#d97706";
+      ctx.fillRect(cx - w/2 + 1.5, cy - h/2 + 1.5, w - 3, 10);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 10px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("+", cx, cy - h/2 + 6.5);
+      ctx.fillText("−", cx, cy + h/2 - 6.5);
+    }
+
+    function drawBulb(ctx, cx, cy, relBright, isOn) {
+      const r = 13.5;
+      if (isOn && relBright > 0) {
+        const glowR = relBright > 2 ? 56 : (relBright >= 0.9 ? 32 : 16);
+        const alpha = relBright > 2 ? 0.92 : (relBright >= 0.9 ? 0.48 : 0.16);
+        const grad = ctx.createRadialGradient(cx, cy, 2.5, cx, cy, glowR);
+        grad.addColorStop(0, `rgba(255, 252, 200, ${alpha})`);
+        grad.addColorStop(0.45, `rgba(251, 191, 36, ${alpha * 0.58})`);
+        grad.addColorStop(1, "rgba(251, 191, 36, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, glowR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = "#64748b";
+      ctx.fillRect(cx - 6.5, cy + r - 2.5, 13, 7);
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      if (isOn && relBright > 0) {
+        ctx.fillStyle = relBright > 2 ? "#ffffff" : (relBright >= 0.9 ? "#fde047" : "#a16207");
+      } else {
+        ctx.fillStyle = "rgba(148, 163, 184, 0.14)";
+      }
+      ctx.fill();
+      ctx.strokeStyle = isOn ? (relBright > 2 ? "#fef08a" : (relBright >= 0.9 ? "#facc15" : "#ca8a04")) : "#64748b";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(cx - 4, cy + r - 2.5);
+      ctx.lineTo(cx - 2.5, cy + 1);
+      ctx.lineTo(cx, cy - 3.5);
+      ctx.lineTo(cx + 2.5, cy + 1);
+      ctx.lineTo(cx + 4, cy + r - 2.5);
+      ctx.strokeStyle = isOn ? (relBright < 0.5 ? "#fde047" : "#ffffff") : "#64748b";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+
+    function drawSwitch(ctx, x1, x2, y, isOn) {
+      ctx.fillStyle = "#cbd5e1";
+      ctx.beginPath(); ctx.arc(x1, y, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x2, y, 4, 0, Math.PI * 2); ctx.fill();
+
+      ctx.strokeStyle = isOn ? "#22c55e" : "#ef4444";
+      ctx.lineWidth = 3.4;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(x1, y);
+      if (isOn) ctx.lineTo(x2, y);
+      else ctx.lineTo(x2 - 5, y - 18);
+      ctx.stroke();
+    }
+
+    function renderOne(cfg) {
+      const ctx = cfg.ctx;
+      const w = cfg.canvas.width;
+      const h = cfg.canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.06)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= w; x += 22) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = 0; y <= h; y += 22) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      const p = calcPhysics(cfg);
+      const topY = 22;
+      const botY = 168;
+      const midY = 95;
+      const leftX = 78;
+      const rightX = 296;
+      const swL = 165;
+      const swR = 215;
+
+      drawWire(ctx, leftX, topY, rightX, topY);
+      drawWire(ctx, leftX, botY, swL, botY);
+      drawWire(ctx, swR, botY, rightX, botY);
+      if (cfg.isOn) drawWire(ctx, swL, botY, swR, botY);
+
+      if (cfg.bat === "1") {
+        drawWire(ctx, leftX, topY, leftX, botY);
+        drawParticles(ctx, leftX, botY, leftX, topY, p.I_main, cfg.isOn);
+        drawBattery(ctx, leftX, midY);
+      } else if (cfg.bat === "2s") {
+        drawWire(ctx, leftX, topY, leftX, botY);
+        drawParticles(ctx, leftX, botY, leftX, topY, p.I_main, cfg.isOn);
+        drawBattery(ctx, leftX, 68);
+        drawBattery(ctx, leftX, 122);
+      } else {
+        const bx1 = leftX - 27;
+        const bx2 = leftX + 27;
+        const st = 52, sb = 138;
+        drawWire(ctx, leftX, topY, leftX, st);
+        drawWire(ctx, leftX, sb, leftX, botY);
+        drawWire(ctx, bx1, st, bx2, st);
+        drawWire(ctx, bx1, sb, bx2, sb);
+        drawWire(ctx, bx1, st, bx1, sb);
+        drawWire(ctx, bx2, st, bx2, sb);
+
+        drawParticles(ctx, leftX, botY, leftX, sb, p.I_main, cfg.isOn);
+        drawParticles(ctx, leftX, st, leftX, topY, p.I_main, cfg.isOn);
+        drawParticles(ctx, bx1, sb, bx1, st, p.I_bat, cfg.isOn);
+        drawParticles(ctx, bx2, sb, bx2, st, p.I_bat, cfg.isOn);
+
+        drawBattery(ctx, bx1, midY);
+        drawBattery(ctx, bx2, midY);
+      }
+
+      if (cfg.bulb === "1") {
+        drawWire(ctx, rightX, topY, rightX, botY);
+        drawParticles(ctx, rightX, topY, rightX, botY, p.I_main, cfg.isOn);
+        drawBulb(ctx, rightX, midY, p.relBright, cfg.isOn);
+      } else if (cfg.bulb === "2s") {
+        drawWire(ctx, rightX, topY, rightX, botY);
+        drawParticles(ctx, rightX, topY, rightX, botY, p.I_main, cfg.isOn);
+        drawBulb(ctx, rightX, 65, p.relBright, cfg.isOn);
+        drawBulb(ctx, rightX, 125, p.relBright, cfg.isOn);
+      } else {
+        const lx1 = rightX - 34;
+        const lx2 = rightX + 34;
+        const st = 52, sb = 138;
+        drawWire(ctx, rightX, topY, rightX, st);
+        drawWire(ctx, rightX, sb, rightX, botY);
+        drawWire(ctx, lx1, st, lx2, st);
+        drawWire(ctx, lx1, sb, lx2, sb);
+        drawWire(ctx, lx1, st, lx1, sb);
+        drawWire(ctx, lx2, st, lx2, sb);
+
+        drawParticles(ctx, rightX, topY, rightX, st, p.I_main, cfg.isOn);
+        drawParticles(ctx, rightX, sb, rightX, botY, p.I_main, cfg.isOn);
+        drawParticles(ctx, lx1, st, lx1, sb, p.I_bulb, cfg.isOn);
+        drawParticles(ctx, lx2, st, lx2, sb, p.I_bulb, cfg.isOn);
+
+        drawBulb(ctx, lx1, midY, p.relBright, cfg.isOn);
+        drawBulb(ctx, lx2, midY, p.relBright, cfg.isOn);
+      }
+
+      drawParticles(ctx, leftX, topY, rightX, topY, p.I_main, cfg.isOn);
+      drawParticles(ctx, rightX, botY, leftX, botY, p.I_main, cfg.isOn);
+
+      drawSwitch(ctx, swL, swR, botY, cfg.isOn);
+    }
+
+    configs.forEach(updateCardUI);
+
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = (now - lastTime) / 1000;
+      lastTime = now;
+      globalPhase += dt;
+      configs.forEach(renderOne);
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
